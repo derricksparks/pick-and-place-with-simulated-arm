@@ -1,0 +1,161 @@
+<?xml version="1.0"?>
+<!--
+  Simple two-finger parallel gripper, written for this project.
+
+  A box body bolted to the flange, and two box fingers on prismatic joints
+  that slide sideways along the body. Only the left finger joint is driven.
+  The right finger joint mimics it, like a real parallel gripper where one
+  motor moves both fingers.
+
+  Finger joint position is how far each finger has moved out from the centre,
+  so 0 is closed (fingers touching) and 0.04 m is fully open (8 cm gap).
+
+  Do not use colons in comments in this file. xacro copies comments into the
+  URDF, and gazebo_ros2_control reads the URDF as YAML, where a colon followed
+  by a space breaks parsing.
+-->
+<robot xmlns:xacro="http://wiki.ros.org/xacro">
+
+  <!-- Solid box inertia, from the standard formula for a uniform cuboid -->
+  <xacro:macro name="box_inertial" params="mass x y z *origin">
+    <inertial>
+      <xacro:insert_block name="origin"/>
+      <mass value="${mass}"/>
+      <inertia ixx="${mass / 12.0 * (y*y + z*z)}" ixy="0" ixz="0"
+               iyy="${mass / 12.0 * (x*x + z*z)}" iyz="0"
+               izz="${mass / 12.0 * (x*x + y*y)}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!--
+    prefix      prepended to every link and joint name
+    parent      link the gripper is bolted to, normally tool0
+    sim_gazebo  true to add the ros2_control block and Gazebo settings
+  -->
+  <xacro:macro name="parallel_gripper" params="prefix parent sim_gazebo">
+
+    <!-- Dimensions in metres and masses in kg -->
+    <xacro:property name="body_x" value="0.06"/>
+    <xacro:property name="body_y" value="0.10"/>
+    <xacro:property name="body_z" value="0.05"/>
+    <xacro:property name="body_mass" value="0.3"/>
+    <xacro:property name="finger_x" value="0.02"/>
+    <xacro:property name="finger_y" value="0.015"/>
+    <xacro:property name="finger_z" value="0.06"/>
+    <xacro:property name="finger_mass" value="0.05"/>
+    <xacro:property name="finger_travel" value="0.04"/>
+    <!-- Grasp point, 2 cm up from the fingertips -->
+    <xacro:property name="tcp_z" value="${body_z + finger_z - 0.02}"/>
+
+    <!-- Body, fixed to the flange. tool0 z points out of the flange. -->
+    <joint name="${prefix}gripper_base_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${prefix}gripper_base_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <link name="${prefix}gripper_base_link">
+      <visual>
+        <origin xyz="0 0 ${body_z / 2}" rpy="0 0 0"/>
+        <geometry><box size="${body_x} ${body_y} ${body_z}"/></geometry>
+        <material name="gripper_grey"><color rgba="0.3 0.3 0.3 1"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${body_z / 2}" rpy="0 0 0"/>
+        <geometry><box size="${body_x} ${body_y} ${body_z}"/></geometry>
+      </collision>
+      <xacro:box_inertial mass="${body_mass}" x="${body_x}" y="${body_y}" z="${body_z}">
+        <origin xyz="0 0 ${body_z / 2}" rpy="0 0 0"/>
+      </xacro:box_inertial>
+    </link>
+
+    <!--
+      Fingers. Each joint sits at the centre of the body underside and slides
+      along y, left finger towards +y and right finger towards -y. The finger
+      box is offset so its inner face is at the joint position.
+    -->
+    <xacro:macro name="finger" params="side axis_sign">
+      <joint name="${prefix}${side}_finger_joint" type="prismatic">
+        <parent link="${prefix}gripper_base_link"/>
+        <child link="${prefix}${side}_finger_link"/>
+        <origin xyz="0 0 ${body_z}" rpy="0 0 0"/>
+        <axis xyz="0 ${axis_sign} 0"/>
+        <limit lower="0" upper="${finger_travel}" effort="50" velocity="0.1"/>
+        <xacro:if value="${side == 'right'}">
+          <mimic joint="${prefix}left_finger_joint" multiplier="1" offset="0"/>
+        </xacro:if>
+      </joint>
+
+      <link name="${prefix}${side}_finger_link">
+        <visual>
+          <origin xyz="0 ${axis_sign * finger_y / 2} ${finger_z / 2}" rpy="0 0 0"/>
+          <geometry><box size="${finger_x} ${finger_y} ${finger_z}"/></geometry>
+          <material name="finger_black"><color rgba="0.1 0.1 0.1 1"/></material>
+        </visual>
+        <collision>
+          <origin xyz="0 ${axis_sign * finger_y / 2} ${finger_z / 2}" rpy="0 0 0"/>
+          <geometry><box size="${finger_x} ${finger_y} ${finger_z}"/></geometry>
+        </collision>
+        <xacro:box_inertial mass="${finger_mass}" x="${finger_x}" y="${finger_y}" z="${finger_z}">
+          <origin xyz="0 ${axis_sign * finger_y / 2} ${finger_z / 2}" rpy="0 0 0"/>
+        </xacro:box_inertial>
+      </link>
+
+      <xacro:if value="${sim_gazebo}">
+        <!-- High friction pads, so a closed finger pair can hold a cube (M4) -->
+        <gazebo reference="${prefix}${side}_finger_link">
+          <mu1>2.0</mu1>
+          <mu2>2.0</mu2>
+          <kp>1000000.0</kp>
+          <kd>100.0</kd>
+          <minDepth>0.001</minDepth>
+          <maxVel>0.0</maxVel>
+          <material>Gazebo/Black</material>
+        </gazebo>
+      </xacro:if>
+    </xacro:macro>
+
+    <xacro:finger side="left" axis_sign="1"/>
+    <xacro:finger side="right" axis_sign="-1"/>
+
+    <!-- Tool centre point between the fingers. Grasp targets refer to this frame. -->
+    <joint name="${prefix}gripper_tcp_joint" type="fixed">
+      <parent link="${prefix}gripper_base_link"/>
+      <child link="${prefix}gripper_tcp"/>
+      <origin xyz="0 0 ${tcp_z}" rpy="0 0 0"/>
+    </joint>
+    <link name="${prefix}gripper_tcp"/>
+
+    <xacro:if value="${sim_gazebo}">
+      <gazebo reference="${prefix}gripper_base_link">
+        <material>Gazebo/DarkGrey</material>
+      </gazebo>
+
+      <!--
+        Second ros2_control system, next to the one UR's macro creates for the
+        arm. Only the left finger is commanded. The right finger is listed as a
+        mimic so gazebo_ros2_control moves it along with the left one.
+      -->
+      <ros2_control name="${prefix}gripper" type="system">
+        <hardware>
+          <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+        </hardware>
+        <joint name="${prefix}left_finger_joint">
+          <command_interface name="position"/>
+          <state_interface name="position">
+            <param name="initial_value">${finger_travel}</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+        </joint>
+        <joint name="${prefix}right_finger_joint">
+          <param name="mimic">${prefix}left_finger_joint</param>
+          <param name="multiplier">1</param>
+          <command_interface name="position"/>
+          <state_interface name="position"/>
+          <state_interface name="velocity"/>
+        </joint>
+      </ros2_control>
+    </xacro:if>
+
+  </xacro:macro>
+</robot>

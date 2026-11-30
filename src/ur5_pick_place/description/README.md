@@ -1,15 +1,12 @@
 # description/
 
-URDF/Xacro files for the arm, gripper, and scene live here.
+Robot description (URDF/Xacro) for the pick-and-place cell.
 
-Per the M1 daily plan (Tue Sep 22 / Wed Sep 23 steps, adjust to your actual start date):
+| File | What it is |
+|------|------------|
+| `ur5_pick_place.urdf.xacro` | Top-level robot: the UR5e from the upstream `ur_description` macro, fixed to `world`, with the gripper on `tool0`. Builds with no arguments (how the MoveIt Setup Assistant loads it); Gazebo adds `sim_gazebo:=true simulation_controllers:=<yaml>`. Used by both `bringup.launch.py` and the MoveIt config. |
+| `parallel_gripper.xacro` | The project's two-finger parallel gripper macro: box body, two prismatic fingers (0–4 cm each, 0–8 cm gap; the right finger mimics the left), a `gripper_tcp` frame between the fingertips, and its own `ros2_control` block when simulated. |
 
-1. Clone the UR5 description into a scratch spot and copy/adapt the xacro into this folder:
-   ```
-   git clone -b humble https://github.com/UniversalRobots/Universal_Robots_ROS2_Description.git /tmp/ur_description
-   cp /tmp/ur_description/urdf/ur.urdf.xacro ./ur5_pick_place.urdf.xacro
-   ```
-2. Add a `<ros2_control>` block (joint interfaces) and the `gazebo_ros2_control` plugin reference to the xacro.
-3. In M3, add the gripper xacro (e.g. a Robotiq 2F-85 description) and attach it at the arm's tool0 link.
-
-Nothing is vendored here yet — this is an empty placeholder so `colcon build` has a stable install path from day one.
+Comments inside these xacro files must not contain colons: xacro copies comments into the
+URDF, and `gazebo_ros2_control` parses the URDF as YAML, where a colon followed by a space
+stops the controllers from loading.

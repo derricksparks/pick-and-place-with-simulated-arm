@@ -19,6 +19,8 @@
    <xacro:arg name="name" default="ur5_pick_place"/>
    <!-- import main macro -->
    <xacro:include filename="$(find ur_description)/urdf/ur_macro.xacro"/>
+   <!-- import the project's gripper macro -->
+   <xacro:include filename="$(find ur5_pick_place)/description/parallel_gripper.xacro"/>
 
    <!-- possible 'ur_type' values: ur3, ur5, ur10, ur3e, ur5e, ur7e, ur10e, ur12e, ur16e, ur8long, ur15, ur18, ur20, ur30 -->
    <xacro:arg name="ur_type" default="ur5e"/>
@@ -144,6 +146,12 @@
      >
      <origin xyz="0 0 0" rpy="0 0 0" />          <!-- position robot in the world -->
    </xacro:ur_robot>
+
+   <!-- gripper, bolted to the arm's flange frame tool0 -->
+   <xacro:parallel_gripper
+     prefix="$(arg tf_prefix)"
+     parent="$(arg tf_prefix)tool0"
+     sim_gazebo="$(arg sim_gazebo)"/>
 
    <xacro:if value="$(arg sim_gazebo)">
     <!-- Gazebo plugins -->

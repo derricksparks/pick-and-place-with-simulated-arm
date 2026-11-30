@@ -1,6 +1,7 @@
 """
-M1 bring-up: Gazebo Classic + robot_state_publisher + spawn the UR5e +
-joint_state_broadcaster + joint_trajectory_controller.
+Bring-up: Gazebo Classic + robot_state_publisher + spawn the UR5e with its
+gripper + joint_state_broadcaster + joint_trajectory_controller (arm) +
+gripper_controller (fingers).
 
 The robot comes from this package's description/ur5_pick_place.urdf.xacro,
 which wraps ur_description's UR macro. With sim_gazebo:=true the macro also
@@ -76,6 +77,13 @@ def generate_launch_description():
         output="screen",
     )
 
+    gripper_controller_spawner = Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=["gripper_controller"],
+        output="screen",
+    )
+
     # Order matters: spawn_entity has to finish before the controller
     # spawners can find the controller_manager the Gazebo plugin started,
     # and joint_state_broadcaster should come up before the trajectory
@@ -92,6 +100,12 @@ def generate_launch_description():
             on_exit=[joint_trajectory_controller_spawner],
         )
     )
+    delay_gripper_controller = RegisterEventHandler(
+        event_handler=OnProcessExit(
+            target_action=joint_trajectory_controller_spawner,
+            on_exit=[gripper_controller_spawner],
+        )
+    )
 
     return LaunchDescription([
         gazebo,
@@ -99,4 +113,5 @@ def generate_launch_description():
         spawn_entity,
         delay_joint_state_broadcaster,
         delay_joint_trajectory_controller,
+        delay_gripper_controller,
     ])
