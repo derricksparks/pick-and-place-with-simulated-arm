@@ -9,12 +9,19 @@ default_acceleration_scaling_factor: 0.1
 # Joint limits can be turned off with [has_velocity_limits, has_acceleration_limits]
 # The URDF has no acceleration limits, but MoveIt's trajectory timing needs them.
 # 3.0 rad/s^2 is a conservative value for a UR5e (scaled by 0.1 above by default).
+# The finger gets 1.0 m/s^2, so it reaches its 0.1 m/s velocity limit in 0.1 s.
+# Note the Setup Assistant resets these to false every time it regenerates this file.
 joint_limits:
   elbow_joint:
     has_velocity_limits: true
     max_velocity: 3.1415926535897931
     has_acceleration_limits: true
     max_acceleration: 3.0
+  left_finger_joint:
+    has_velocity_limits: true
+    max_velocity: 0.1
+    has_acceleration_limits: true
+    max_acceleration: 1.0
   shoulder_lift_joint:
     has_velocity_limits: true
     max_velocity: 3.1415926535897931

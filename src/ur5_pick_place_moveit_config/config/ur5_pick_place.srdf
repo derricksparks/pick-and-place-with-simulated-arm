@@ -10,7 +10,10 @@
     <!--CHAINS: When a chain is specified, all the links along the chain (including endpoints) are included in the group. Additionally, all the joints that are parents to included links are also included. This means that joints along the chain and the parent joint of the base link are included in the group-->
     <!--SUBGROUPS: Groups can also be formed by referencing to already defined group names-->
     <group name="ur_manipulator">
-        <chain base_link="base_link" tip_link="tool0"/>
+        <chain base_link="base_link" tip_link="gripper_tcp"/>
+    </group>
+    <group name="gripper">
+        <joint name="left_finger_joint"/>
     </group>
     <!--GROUP STATES: Purpose: Define a named state for a particular group, in terms of joint values. This is useful to define states like 'folded arms'-->
     <!--home matches the pose Gazebo spawns the arm in (ur_description initial_positions.yaml)-->
@@ -22,11 +25,33 @@
         <joint name="wrist_2_joint" value="0"/>
         <joint name="wrist_3_joint" value="0"/>
     </group_state>
+    <!--Finger position is the distance each finger moves out from the centre. 0.04 is an 8 cm gap, 0 is fingers touching.-->
+    <group_state name="open" group="gripper">
+        <joint name="left_finger_joint" value="0.04"/>
+    </group_state>
+    <group_state name="closed" group="gripper">
+        <joint name="left_finger_joint" value="0"/>
+    </group_state>
+    <!--END EFFECTOR: Purpose: Represent information about an end effector.-->
+    <!--parent_link is gripper_tcp so the RViz drag handle sits at the grasp point, not at the flange-->
+    <end_effector name="gripper" parent_link="gripper_tcp" group="gripper" parent_group="ur_manipulator"/>
     <!--DISABLE COLLISIONS: By default it is assumed that any link of the robot could potentially come into collision with any other link in the robot. This tag disables collision checking between a specified pair of links. -->
     <disable_collisions link1="base_link_inertia" link2="shoulder_link" reason="Adjacent"/>
     <disable_collisions link1="forearm_link" link2="upper_arm_link" reason="Adjacent"/>
     <disable_collisions link1="forearm_link" link2="wrist_1_link" reason="Adjacent"/>
     <disable_collisions link1="forearm_link" link2="wrist_2_link" reason="Never"/>
+    <disable_collisions link1="gripper_base_link" link2="left_finger_link" reason="Adjacent"/>
+    <disable_collisions link1="gripper_base_link" link2="right_finger_link" reason="Adjacent"/>
+    <disable_collisions link1="gripper_base_link" link2="wrist_1_link" reason="Never"/>
+    <disable_collisions link1="gripper_base_link" link2="wrist_2_link" reason="Never"/>
+    <disable_collisions link1="gripper_base_link" link2="wrist_3_link" reason="Adjacent"/>
+    <disable_collisions link1="left_finger_link" link2="right_finger_link" reason="Default"/>
+    <disable_collisions link1="left_finger_link" link2="wrist_1_link" reason="Never"/>
+    <disable_collisions link1="left_finger_link" link2="wrist_2_link" reason="Never"/>
+    <disable_collisions link1="left_finger_link" link2="wrist_3_link" reason="Never"/>
+    <disable_collisions link1="right_finger_link" link2="wrist_1_link" reason="Never"/>
+    <disable_collisions link1="right_finger_link" link2="wrist_2_link" reason="Never"/>
+    <disable_collisions link1="right_finger_link" link2="wrist_3_link" reason="Never"/>
     <disable_collisions link1="shoulder_link" link2="upper_arm_link" reason="Adjacent"/>
     <disable_collisions link1="wrist_1_link" link2="wrist_2_link" reason="Adjacent"/>
     <disable_collisions link1="wrist_1_link" link2="wrist_3_link" reason="Never"/>

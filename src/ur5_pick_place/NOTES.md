@@ -21,3 +21,19 @@ in the Daily Plan doc. Keep each entry to 2-3 lines: what worked, what to fix.
 - What's broken / open: MoveIt doesn't know about the floor yet. KDL IK sometimes fails on
   reachable poses. `setup.cfg` deprecation warning.
 - Next step: M3, gripper + cubes + planning scene.
+
+
+### 2026-11-30 — M3.1 + M3.2
+- What got done: own two-finger parallel gripper on `tool0` (`parallel_gripper.xacro`), driven
+  by a GripperActionController; the right finger mimics the left. MoveIt config regenerated:
+  the arm chain now ends at `gripper_tcp`, plus a `gripper` group with `open`/`closed` poses and a
+  new collision matrix. Docker test: pose goal on `gripper_tcp` within 2.2 mm, the gripper opens
+  and closes through MoveIt.
+- Lessons: after deleting a source file, clear that package's `build/` folder (the symlink
+  install leaves a dead link and the build fails). `xhost +local:docker` resets at every login.
+  The Setup Assistant resets acceleration limits to false on every regenerate. MoveIt stops
+  anywhere inside the goal tolerance, so use the named gripper poses for exact positions.
+- What's broken / open: MoveIt still doesn't know about the floor. "No 3D sensor plugin"
+  error in the move_group log is expected (no camera yet).
+- Next step: M3.3, scene.yaml + a node that spawns floor-level cubes in Gazebo and adds the
+  floor and cubes to MoveIt's planning scene.

@@ -5,6 +5,6 @@ moveit_setup_assistant_config:
   srdf:
     relative_path: config/ur5_pick_place.srdf
   package_settings:
-    author_name: "Drake Grace"
-    author_email: "drakegraceblessing@gmail.com"
-    generated_timestamp: 1795000900
+    author_name: Drake Grace
+    author_email: drakegraceblessing@gmail.com
+    generated_timestamp: 1796028024
