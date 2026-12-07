@@ -1,0 +1,30 @@
+<?xml version="1.0" ?>
+<!--
+  Gazebo world for the pick-and-place cell.
+
+  Same as gazebo_ros's default empty.world (sun + ground plane), plus the
+  gazebo_ros_state plugin. That plugin offers two ROS services
+    /get_entity_state  read where a model really is in the simulation
+    /set_entity_state  put a model at a pose and set its velocity
+  scene_setup.py uses them to reset the cubes to scene.yaml without deleting
+  them, and M4 can use them to check where a cube actually ended up.
+
+  The cubes themselves are not in this file. They come from config/scene.yaml.
+-->
+<sdf version="1.6">
+  <world name="default">
+    <include>
+      <uri>model://sun</uri>
+    </include>
+    <include>
+      <uri>model://ground_plane</uri>
+    </include>
+
+    <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so">
+      <ros>
+        <namespace>/</namespace>
+      </ros>
+      <update_rate>1.0</update_rate>
+    </plugin>
+  </world>
+</sdf>

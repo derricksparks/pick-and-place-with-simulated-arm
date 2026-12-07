@@ -3,7 +3,8 @@ M2: MoveIt 2 planning for the UR5e in Gazebo Classic.
 
 Starts the M1 simulation (ur5_pick_place bringup.launch.py: Gazebo, the arm,
 joint_state_broadcaster, joint_trajectory_controller), then move_group and,
-optionally, RViz with the MotionPlanning panel.
+optionally, RViz with the MotionPlanning panel. With scene:=true (default)
+it also runs scene_setup, which builds the M3 scene from scene.yaml.
 
 Flow: RViz or a node asks move_group for a plan -> move_group plans with OMPL
 or Pilz -> sends the trajectory to joint_trajectory_controller's
@@ -17,6 +18,7 @@ description); the reverse dependency would make a cycle colcon cannot build.
 Run (after `colcon build --symlink-install && source install/setup.bash`):
     ros2 launch ur5_pick_place_moveit_config moveit_gazebo.launch.py
     ros2 launch ur5_pick_place_moveit_config moveit_gazebo.launch.py rviz:=false
+    ros2 launch ur5_pick_place_moveit_config moveit_gazebo.launch.py scene:=false
 """
 import os
 
@@ -33,6 +35,9 @@ from moveit_configs_utils import MoveItConfigsBuilder
 def generate_launch_description():
     rviz_arg = DeclareLaunchArgument(
         "rviz", default_value="true", description="Open RViz with the MotionPlanning panel")
+    scene_arg = DeclareLaunchArgument(
+        "scene", default_value="true",
+        description="Spawn the cubes and add the floor and cubes to MoveIt (config/scene.yaml)")
 
     # Loads everything the Setup Assistant generated: the robot description
     # (from .setup_assistant -> ur5_pick_place/description/ur5_pick_place.urdf.xacro),
@@ -83,9 +88,23 @@ def generate_launch_description():
         condition=IfCondition(LaunchConfiguration("rviz")),
     )
 
+    # M3: spawn the cubes in Gazebo and add the floor and cubes to MoveIt,
+    # both from ur5_pick_place/config/scene.yaml. The node waits for Gazebo's
+    # /spawn_entity and move_group's /apply_planning_scene itself, so it can
+    # start at the same time as everything else. It exits when done.
+    scene_setup = Node(
+        package="ur5_pick_place",
+        executable="scene_setup",
+        output="screen",
+        parameters=[sim_time],
+        condition=IfCondition(LaunchConfiguration("scene")),
+    )
+
     return LaunchDescription([
         rviz_arg,
+        scene_arg,
         simulation,
         move_group,
         rviz,
+        scene_setup,
     ])

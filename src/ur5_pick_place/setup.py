@@ -17,9 +17,12 @@ setup(
         # URDF / Xacro description files (vendor the UR5e xacro here in M1)
         (os.path.join("share", package_name, "description"),
          glob("description/*")),
-        # Pose / scene config used in M5
+        # Controllers, the scene (scene.yaml, M3) and poses (M5)
         (os.path.join("share", package_name, "config"),
          glob("config/*.yaml")),
+        # Gazebo world (ground plane + gazebo_ros_state plugin)
+        (os.path.join("share", package_name, "worlds"),
+         glob("worlds/*.world")),
     ],
     install_requires=["setuptools"],
     zip_safe=True,
@@ -31,6 +34,7 @@ setup(
     entry_points={
         "console_scripts": [
             "pick_place_node = ur5_pick_place.pick_place_node:main",
+            "scene_setup = ur5_pick_place.scene_setup:main",
         ],
     },
 )

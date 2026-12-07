@@ -1,0 +1,36 @@
+# The pick-and-place scene, the single source of truth for both simulators.
+# scene_setup.py reads this file, spawns the cubes in Gazebo and adds the
+# floor and the same cubes to MoveIt's planning scene.
+#
+# Units are metres, kilograms and radians. All positions are in frame_id.
+
+frame_id: world
+
+# MoveIt-only collision box standing in for Gazebo's ground plane.
+# Its top surface sits at top_z, a few mm below z=0, because the arm's base
+# sits exactly at z=0 and MoveIt would count base-touching-floor as a collision.
+floor:
+  size: [2.0, 2.0, 0.02]   # x, y, thickness
+  top_z: -0.005
+
+# Cubes resting on the floor. Only x and y are given; each cube's centre
+# height is size/2. Every size must fit the gripper's 8 cm opening.
+cubes:
+  - name: cube_red
+    size: 0.04
+    xy: [0.20, 0.10]
+    yaw: 0.0
+    mass: 0.05
+    color: [0.8, 0.1, 0.1, 1.0]
+  - name: cube_green
+    size: 0.05
+    xy: [0.45, 0.25]
+    yaw: 0.0
+    mass: 0.06
+    color: [0.1, 0.7, 0.1, 1.0]
+  - name: cube_blue
+    size: 0.06
+    xy: [0.45, -0.25]
+    yaw: 0.0
+    mass: 0.08
+    color: [0.1, 0.2, 0.8, 1.0]

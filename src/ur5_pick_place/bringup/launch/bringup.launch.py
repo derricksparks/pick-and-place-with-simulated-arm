@@ -1,5 +1,5 @@
 """
-Bring-up: Gazebo Classic + robot_state_publisher + spawn the UR5e with its
+Bring-up: Gazebo Classic (worlds/pick_place.world) + robot_state_publisher + spawn the UR5e with its
 gripper + joint_state_broadcaster + joint_trajectory_controller (arm) +
 gripper_controller (fingers).
 
@@ -28,6 +28,7 @@ def generate_launch_description():
 
     robot_xacro = os.path.join(ur5_pick_place_share, "description", "ur5_pick_place.urdf.xacro")
     controllers_yaml = os.path.join(ur5_pick_place_share, "config", "ur5_controllers.yaml")
+    world = os.path.join(ur5_pick_place_share, "worlds", "pick_place.world")
 
     # Build the robot_description param by running xacro on the project's own
     # description (the same file the MoveIt config uses). Name and ur_type
@@ -46,7 +47,10 @@ def generate_launch_description():
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(gazebo_ros_share, "launch", "gazebo.launch.py")
-        )
+        ),
+        # Our world adds the gazebo_ros_state plugin (/get_entity_state and
+        # /set_entity_state) to the default sun + ground plane.
+        launch_arguments={"world": world}.items(),
     )
 
     robot_state_publisher = Node(

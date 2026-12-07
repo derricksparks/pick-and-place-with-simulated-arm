@@ -13,8 +13,8 @@ project in a five-part portfolio on industrial robot software.
 |-----------|------------------|--------|
 | M1 | UR5e spawned in Gazebo Classic, driven through `ros2_control`, Dockerized Humble environment | ✅ Done |
 | M2 | MoveIt 2 config generated with the Setup Assistant; plans from RViz execute on the Gazebo arm | ✅ Done |
-| M3 | Gripper + cubes in the world; collision objects in the planning scene | ⏳ Next |
-| M4 | `pick_place_node.py`: approach → grasp → lift → move → place → retreat | ⬜ |
+| M3 | Gripper + cubes in the world (from `config/scene.yaml`); floor and cubes in the planning scene | ✅ Done |
+| M4 | `pick_place_node.py`: approach → grasp → lift → move → place → retreat | ⏳ Next |
 | M5 | Pick/place poses loaded from `config/poses.yaml`; several cube sizes | ⬜ |
 | Stretch | Cube pose from a simulated camera instead of fixed poses | ⬜ |
 
@@ -48,8 +48,9 @@ ur5_pick_place_ws/
     └── ur5_pick_place/
         ├── description/    # scene URDF/Xacro that includes the UR5e macro
         ├── bringup/launch/ # bringup.launch.py
-        ├── ur5_pick_place/ # Python package: pick_place_node.py (M4)
-        ├── config/         # poses.yaml (M5)
+        ├── ur5_pick_place/ # Python package: scene_setup.py (M3), pick_place_node.py (M4)
+        ├── config/         # scene.yaml (M3: floor + cubes), poses.yaml (M5)
+        ├── worlds/         # pick_place.world (Gazebo world with the entity-state services)
         └── NOTES.md        # development log
 ```
 

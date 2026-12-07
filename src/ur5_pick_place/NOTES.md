@@ -37,3 +37,19 @@ in the Daily Plan doc. Keep each entry to 2-3 lines: what worked, what to fix.
   error in the move_group log is expected (no camera yet).
 - Next step: M3.3, scene.yaml + a node that spawns floor-level cubes in Gazebo and adds the
   floor and cubes to MoveIt's planning scene.
+
+### 2026-12-07 — M3.3
+- What got done: `config/scene.yaml` is the single source for the floor and three cubes
+  (4/5/6 cm). `scene_setup.py` spawns the cubes in Gazebo and adds the floor and cubes to
+  MoveIt's planning scene in one update; `moveit_gazebo.launch.py` runs it (scene:=true).
+  New `worlds/pick_place.world` adds the gazebo_ros_state plugin, so rerunning scene_setup
+  moves existing cubes back to their YAML pose instead of deleting and respawning them.
+  Docker test plus hands-on check: Gazebo and RViz agree, reset and live YAML edits work.
+- Lessons: deleting and respawning a model with the same name races in Gazebo Classic (a
+  cube got lost), so move it with /set_entity_state. Leftover gzserver/move_group after
+  Ctrl+C give duplicate nodes and "no reply" service calls: `docker restart` the container.
+  In Humble, GetPlanningScene returns an object's pose in `pose`; primitive_poses are relative.
+- What's broken / open: planning straight to grasp height fails (finger clips the cube,
+  error -2; red cube near the base, no IK, 99999). Fix in M4 with a Cartesian approach and
+  ACM entries for the fingers.
+- Next step: M4, pick_place_node.py.
